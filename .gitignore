@@ -1,0 +1,21 @@
+# Python
+venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Environment / secrets — commit .env.example instead
+.env
+
+# Runtime state (SQLite job store)
+data/
+
+# ML model binaries — pose model auto-downloads on startup;
+# correction/*.joblib are deployed artifacts, not source
+models/
+
+# Editor / OS noise
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
