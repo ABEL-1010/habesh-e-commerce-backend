@@ -32,6 +32,10 @@ class Settings(BaseSettings):
     # CORS — set to your React app origin(s) in production
     CORS_ORIGINS: str = "*"
 
+    # Base URL of the Better Auth service (the Next.js frontend), used to
+    # validate session cookies on protected endpoints.
+    AUTH_SERVICE_URL: str = "http://localhost:3000"
+
     class Config:
         env_file = ".env"
 
