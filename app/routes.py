@@ -1,5 +1,6 @@
 from fastapi import APIRouter, BackgroundTasks, Form, HTTPException, UploadFile
 
+from app.auth import CurrentUser
 from app.config import settings
 from app.correction import correction, recommend_size
 from app.pipeline import PersonNotDetected, PipelineNotReady, pipeline
@@ -68,6 +69,18 @@ def health():
         correction_models_loaded=correction.available,
         detail=pipeline.load_error,
     )
+
+
+@router.get("/me")
+def me(user: CurrentUser):
+    """Who am I, according to the Better Auth session cookie? Also serves
+    as the smoke test that FastAPI can validate frontend sessions."""
+    return {
+        "id": user.get("id"),
+        "email": user.get("email"),
+        "name": user.get("name"),
+        "role": user.get("role") or "user",
+    }
 
 
 @router.post("/measure", response_model=MeasureResponse)
