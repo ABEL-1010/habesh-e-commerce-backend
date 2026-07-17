@@ -37,3 +37,4 @@ app.add_middleware(
 
 app.include_router(router)
 app.include_router(measurements.router)
+app.include_router(tailors.router)

@@ -233,6 +233,10 @@ def set_sizes(
         raise HTTPException(422, "duplicate size labels in request")
 
     product.sizes.clear()  # delete-orphan cascade removes old rows
+    # Flush the deletes before inserting: otherwise SQLAlchemy orders the
+    # INSERT of a re-used label before the DELETE of its old row and hits
+    # the (product_id, size) unique constraint.
+    db.flush()
     for s in body:
         product.sizes.append(ProductSize(**s.model_dump()))
     db.commit()
