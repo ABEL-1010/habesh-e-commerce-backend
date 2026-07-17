@@ -5,6 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app import jobs
 from app.config import settings
+from app.db import init_db
 from app.pipeline import pipeline
 from app.routes import router
 
@@ -12,6 +13,7 @@ from app.routes import router
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     jobs.init_db()
+    init_db()  # create e-commerce tables if missing (Alembic later, on Postgres)
     # Warm up the pose model at startup so the first user request is fast.
     # If it fails (e.g. no network to download the model yet), the app still
     # boots; /health reports the problem and /measure returns 503 until fixed.

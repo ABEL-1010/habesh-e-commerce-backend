@@ -21,6 +21,10 @@ class Settings(BaseSettings):
     # Job store (async endpoint)
     JOB_DB_PATH: str = "data/jobs.sqlite3"
 
+    # E-commerce database. SQLite for dev; in production point this at
+    # Postgres, e.g. postgresql+psycopg://user:pass@host:5432/habesh
+    DATABASE_URL: str = "sqlite:///data/app.sqlite3"
+
     # Upload constraints
     MAX_UPLOAD_MB: int = 10
     ALLOWED_CONTENT_TYPES: tuple = ("image/jpeg", "image/png", "image/webp")
