@@ -7,7 +7,7 @@ from app import jobs
 from app.config import settings
 from app.db import init_db
 from app.pipeline import pipeline
-from app.routers import measurements
+from app.routers import measurements, tailors
 from app.routes import router
 
 
