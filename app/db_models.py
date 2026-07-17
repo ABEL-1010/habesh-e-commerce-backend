@@ -203,6 +203,8 @@ class CartItem(TimestampMixin, Base):
     # e.g. {"tilet_color": "gold", "fabric": "menen", "sleeve": "long"}
     customizations: Mapped[dict | None] = mapped_column(JSON)
 
+    product: Mapped[Product] = relationship()
+
 
 # ---------------------------------------------------------------------------
 # 9. orders — one checkout. Items may come from several tailors, so
@@ -256,6 +258,12 @@ class OrderItem(TimestampMixin, Base):
     due_date: Mapped[datetime | None] = mapped_column(DateTime)
 
     order: Mapped[Order] = relationship(back_populates="items")
+    product: Mapped[Product] = relationship()
+
+    @property
+    def product_name(self) -> str | None:
+        """Convenience for API responses (works with Pydantic from_attributes)."""
+        return self.product.name if self.product else None
 
 
 # ---------------------------------------------------------------------------
