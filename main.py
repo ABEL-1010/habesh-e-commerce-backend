@@ -7,7 +7,7 @@ from app import jobs
 from app.config import settings
 from app.db import init_db
 from app.pipeline import pipeline
-from app.routers import measurements, tailors
+from app.routers import addresses, cart, catalog, measurements, orders, tailors
 from app.routes import router
 
 
@@ -38,3 +38,7 @@ app.add_middleware(
 app.include_router(router)
 app.include_router(measurements.router)
 app.include_router(tailors.router)
+app.include_router(catalog.router)
+app.include_router(addresses.router)
+app.include_router(cart.router)
+app.include_router(orders.router)
