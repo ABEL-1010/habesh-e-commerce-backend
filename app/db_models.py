@@ -275,6 +275,8 @@ class Payment(TimestampMixin, Base):
     status: Mapped[str] = mapped_column(String(20), default="initiated", index=True)
     raw_response: Mapped[dict | None] = mapped_column(JSON)  # provider webhook payload
 
+    order: Mapped[Order] = relationship(back_populates="payments")
+
 
 # ---------------------------------------------------------------------------
 # 12. reviews — tied to a delivered order item (one review per purchase,
