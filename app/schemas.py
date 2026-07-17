@@ -217,3 +217,153 @@ class ProductOut(BaseModel):
     sizes: list[ProductSizeOut]
     created_at: datetime
     updated_at: datetime
+
+
+# --------------------------------------------------------------------------
+# Public catalog
+# --------------------------------------------------------------------------
+
+class ShopSummary(BaseModel):
+    id: str
+    shop_name: str
+    city: str | None
+    verified: bool
+
+
+class CatalogProductOut(ProductOut):
+    shop: ShopSummary
+
+
+class CatalogPage(BaseModel):
+    items: list[CatalogProductOut]
+    total: int
+    page: int
+    page_size: int
+
+
+# --------------------------------------------------------------------------
+# Addresses
+# --------------------------------------------------------------------------
+
+class AddressCreate(BaseModel):
+    full_name: str = Field(min_length=2, max_length=120)
+    phone: str = Field(min_length=5, max_length=20)
+    region: str | None = Field(None, max_length=80)
+    city: str = Field(min_length=2, max_length=80)
+    sub_city: str | None = Field(None, max_length=80)
+    directions: str | None = Field(None, max_length=1000)
+    is_default: bool = False
+
+
+class AddressUpdate(BaseModel):
+    full_name: str | None = Field(None, min_length=2, max_length=120)
+    phone: str | None = Field(None, min_length=5, max_length=20)
+    region: str | None = Field(None, max_length=80)
+    city: str | None = Field(None, min_length=2, max_length=80)
+    sub_city: str | None = Field(None, max_length=80)
+    directions: str | None = Field(None, max_length=1000)
+    is_default: bool | None = None
+
+
+class AddressOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    full_name: str
+    phone: str
+    region: str | None
+    city: str
+    sub_city: str | None
+    directions: str | None
+    is_default: bool
+
+
+# --------------------------------------------------------------------------
+# Cart
+# --------------------------------------------------------------------------
+
+class CartItemAdd(BaseModel):
+    product_id: str
+    quantity: int = Field(1, ge=1, le=20)
+    # Exactly one of these two: `size` = ready-made off the rack,
+    # `measurement_profile_id` = custom-fit made to measure.
+    size: SizeLabel | None = None
+    measurement_profile_id: str | None = None
+    customizations: dict[str, str] | None = None
+
+    @model_validator(mode="after")
+    def _one_fit_choice(self):
+        if (self.size is None) == (self.measurement_profile_id is None):
+            raise ValueError(
+                "choose exactly one: size (ready-made) or "
+                "measurement_profile_id (custom fit)"
+            )
+        return self
+
+
+class CartItemUpdate(BaseModel):
+    quantity: int | None = Field(None, ge=1, le=20)
+    size: SizeLabel | None = None
+    measurement_profile_id: str | None = None
+    customizations: dict[str, str] | None = None
+
+
+class CartItemOut(BaseModel):
+    id: str
+    product_id: str
+    product_name: str
+    product_active: bool
+    quantity: int
+    size: str | None
+    measurement_profile_id: str | None
+    customizations: dict | None
+    unit_price_etb: float
+    line_total_etb: float
+
+
+class CartOut(BaseModel):
+    items: list[CartItemOut]
+    subtotal_etb: float
+
+
+# --------------------------------------------------------------------------
+# Orders
+# --------------------------------------------------------------------------
+
+class CheckoutRequest(BaseModel):
+    address_id: str
+
+
+class OrderItemOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    order_id: str
+    product_id: str
+    product_name: str | None
+    tailor_id: str
+    quantity: int
+    unit_price_etb: float
+    size: str | None
+    measurement_snapshot: dict | None
+    customizations: dict | None
+    status: str  # pending | accepted | sewing | ready | shipped | delivered
+    due_date: datetime | None
+    created_at: datetime
+
+
+class OrderOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    status: str
+    subtotal_etb: float
+    delivery_fee_etb: float
+    total_etb: float
+    delivery_address: dict
+    items: list[OrderItemOut]
+    created_at: datetime
+
+
+class OrderItemStatusUpdate(BaseModel):
+    status: Literal["accepted", "sewing", "ready", "shipped", "delivered"]
