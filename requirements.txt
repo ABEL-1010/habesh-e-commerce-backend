@@ -10,5 +10,5 @@ joblib
 anyio
 httpx
 sqlalchemy>=2.0
-# production Postgres driver (not needed for SQLite dev):
-# psycopg[binary]
+alembic
+psycopg[binary]

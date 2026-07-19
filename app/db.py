@@ -42,8 +42,13 @@ def get_db():
 
 
 def init_db():
-    """Create any missing tables. Fine for dev/SQLite; once you're on
-    Postgres in production, switch to Alembic migrations instead."""
+    """SQLite fallback only: create any missing tables at startup.
+
+    On Postgres the schema is owned by Alembic — run `alembic upgrade head`
+    to apply migrations; startup never mutates it.
+    """
+    if engine.dialect.name != "sqlite":
+        return
     from app import db_models  # noqa: F401 — registers tables on Base
 
     Base.metadata.create_all(engine)
